@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Snippet Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>📝 Code Snippet Manager</h1>
+                <div class="header-actions">
+                    <button id="exportBtn" class="btn btn-secondary" title="Export snippets">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                        </svg>
+                        Export
+                    </button>
+                    <button id="importBtn" class="btn btn-secondary" title="Import snippets">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                            <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                        </svg>
+                        Import
+                    </button>
+                    <button id="newSnippetBtn" class="btn btn-primary">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                        </svg>
+                        New Snippet
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search snippets..." />
+                </div>
+
+                <div class="filters">
+                    <h3>Filters</h3>
+                    <div class="filter-group">
+                        <label>Language</label>
+                        <select id="languageFilter">
+                            <option value="">All Languages</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="python">Python</option>
+                            <option value="java">Java</option>
+                            <option value="csharp">C#</option>
+                            <option value="cpp">C++</option>
+                            <option value="go">Go</option>
+                            <option value="rust">Rust</option>
+                            <option value="typescript">TypeScript</option>
+                            <option value="php">PHP</option>
+                            <option value="ruby">Ruby</option>
+                            <option value="swift">Swift</option>
+                            <option value="kotlin">Kotlin</option>
+                            <option value="html">HTML</option>
+                            <option value="css">CSS</option>
+                            <option value="sql">SQL</option>
+                            <option value="bash">Bash</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Tags</label>
+                        <div id="tagFilterList" class="tag-filter-list"></div>
+                    </div>
+                </div>
+
+                <div class="stats">
+                    <h3>Statistics</h3>
+                    <p>Total Snippets: <strong id="totalSnippets">0</strong></p>
+                    <p>Languages: <strong id="totalLanguages">0</strong></p>
+                </div>
+            </aside>
+
+            <!-- Snippet List -->
+            <div class="snippet-list-container">
+                <div class="snippet-list-header">
+                    <h2>Snippets</h2>
+                    <select id="sortBy">
+                        <option value="recent">Most Recent</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="name">Name (A-Z)</option>
+                        <option value="language">Language</option>
+                    </select>
+                </div>
+                <div id="snippetList" class="snippet-list">
+                    <div class="empty-state">
+                        <svg width="64" height="64" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5z"/>
+                            <path d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5L9.5 0zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"/>
+                        </svg>
+                        <h3>No snippets yet</h3>
+                        <p>Click "New Snippet" to create your first code snippet</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Snippet Detail View -->
+            <div id="snippetDetail" class="snippet-detail hidden">
+                <div class="snippet-detail-header">
+                    <button id="closeDetailBtn" class="btn-icon" title="Close">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/>
+                        </svg>
+                    </button>
+                    <h2 id="detailTitle"></h2>
+                    <div class="detail-actions">
+                        <button id="editSnippetBtn" class="btn btn-secondary">Edit</button>
+                        <button id="copySnippetBtn" class="btn btn-secondary">Copy</button>
+                        <button id="saveToGistBtn" class="btn btn-secondary">Save to Gist</button>
+                        <button id="deleteSnippetBtn" class="btn btn-danger">Delete</button>
+                    </div>
+                </div>
+                <div class="snippet-detail-content">
+                    <div class="snippet-meta">
+                        <span class="language-badge" id="detailLanguage"></span>
+                        <span class="date" id="detailDate"></span>
+                    </div>
+                    <div id="detailTags" class="snippet-tags"></div>
+                    <div id="detailDescription" class="snippet-description"></div>
+                    <div class="code-container">
+                        <pre><code id="detailCode" class="hljs"></code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Creating/Editing Snippets -->
+    <div id="snippetModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">New Snippet</h2>
+                <button id="closeModalBtn" class="btn-icon">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="snippetForm">
+                    <div class="form-group">
+                        <label for="snippetName">Snippet Name *</label>
+                        <input type="text" id="snippetName" required placeholder="e.g., Array sorting function">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="snippetLanguage">Language *</label>
+                        <select id="snippetLanguage" required>
+                            <option value="javascript">JavaScript</option>
+                            <option value="python">Python</option>
+                            <option value="java">Java</option>
+                            <option value="csharp">C#</option>
+                            <option value="cpp">C++</option>
+                            <option value="go">Go</option>
+                            <option value="rust">Rust</option>
+                            <option value="typescript">TypeScript</option>
+                            <option value="php">PHP</option>
+                            <option value="ruby">Ruby</option>
+                            <option value="swift">Swift</option>
+                            <option value="kotlin">Kotlin</option>
+                            <option value="html">HTML</option>
+                            <option value="css">CSS</option>
+                            <option value="sql">SQL</option>
+                            <option value="bash">Bash</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="snippetDescription">Description</label>
+                        <textarea id="snippetDescription" rows="3" placeholder="What does this snippet do?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="snippetTags">Tags (comma-separated)</label>
+                        <input type="text" id="snippetTags" placeholder="e.g., array, sort, algorithm">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="snippetCode">Code *</label>
+                        <textarea id="snippetCode" rows="15" required placeholder="Paste your code here..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" id="cancelBtn" class="btn btn-secondary">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Snippet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import File Input -->
+    <input type="file" id="importFileInput" accept=".json" style="display: none;">
+
+    <!-- GitHub Gist Modal -->
+    <div id="gistModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Save to GitHub Gist</h2>
+                <button id="closeGistModalBtn" class="btn-icon">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="gistForm">
+                    <div class="form-group">
+                        <label for="gistToken">GitHub Personal Access Token *</label>
+                        <input type="password" id="gistToken" required placeholder="ghp_...">
+                        <small>Token is stored locally and never sent anywhere except GitHub</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="gistPublic">
+                            Make this Gist public
+                        </label>
+                    </div>
+
+                    <div id="gistResult" class="gist-result hidden"></div>
+
+                    <div class="form-actions">
+                        <button type="button" id="cancelGistBtn" class="btn btn-secondary">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create Gist</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/github.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
